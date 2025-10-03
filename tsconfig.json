@@ -1,17 +1,12 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "NodeNext",
-    "lib": ["ES2022"],
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "sourceMap": true,
-    "declaration": true,
-    "declarationMap": true
-  },
-  "include": ["src/**/*"]
+  "files": [],
+  "references": [
+    { "path": "./services/auth-service" },
+    { "path": "./services/wallets-service" },
+    { "path": "./packages/kafka"},
+    // { "path": "./services/notification-service" },
+    // { "path": "./services/transactions-service" },
+    // { "path": "./services/analytics-service" },
+  ],
+  
 }

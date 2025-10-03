@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
-import cookieParser from "cookie-parser";import authRoutes from "./routes/auth";
+import cookieParser from "cookie-parser";
+import authRoutes from "./routes/auth";
 import "./passport/oauth"; // initialize passport strategies
 import passport from "passport";
 import { connectDB } from "./DB/connectToDatabase";

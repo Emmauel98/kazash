@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import { User } from "../models/User";
 import { signAccessToken, signRefreshToken, hashToken, rotateRefreshTokenAndIssueTokens } from "../services/token";
+import { producer } from "../kafka/kafka-client";
+
 
 export async function register(req: Request, res: Response) {
   const { email, password, name } = req.body;
@@ -13,9 +15,25 @@ export async function register(req: Request, res: Response) {
   const pwHash = await bcrypt.hash(password, 12);
   const user = await User.create({ email, password: pwHash, name });
 
-  const accessToken = signAccessToken(user.id, user.roles);
-  const refreshToken = signRefreshToken(user.id);
+  //  Publish user.registered event
+    await producer.send({
+      topic: "user.registered",
+      messages: [
+        {
+          key: user?.id.toString(),
+          value: JSON.stringify({
+            userId: user?.id,
+            email: user?.email,
+            role: 'user',
+          }),
+        },
+      ],
+    });
+
+  const accessToken = signAccessToken(JSON.stringify(user._id), user.roles);
+  const refreshToken = signRefreshToken(JSON.stringify(user._id));
   const hashed = await hashToken(refreshToken);
+  console.log(user)
   user.refreshTokens.push({ tokenHash: hashed, createdAt: new Date(), expiresAt: new Date(Date.now() + Number(process.env.REFRESH_TOKEN_TTL_DAYS || 30) * 24 * 3600 * 1000) });
   await user.save();
 
