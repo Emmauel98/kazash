@@ -18,7 +18,7 @@ passport.use(new GoogleStrategy({
       user = await User.create({ email, provider: "google", name: profile.displayName });
     }
     // issue tokens and attach to profile
-    const access = signAccessToken(user.id, user.roles);
+    const access = signAccessToken(user.id, user.roles, user.name!);
     const refresh = signRefreshToken(user.id);
     const hashed = await hashToken(refresh);
     user.refreshTokens.push({ tokenHash: hashed, createdAt: new Date(), expiresAt: new Date(Date.now() + Number(process.env.REFRESH_TOKEN_TTL_DAYS || 30) * 24 * 3600 * 1000) });

@@ -1,4 +1,4 @@
-# Fintech Banking Platform - Complete Project Structure
+# Fintech Banking Platform - Complete Project Structure (Monorepo - Microservice)
 
 ```
 fintech-banking-platform/
@@ -10,13 +10,21 @@ fintech-banking-platform/
 │   ├── analytics-service/
 │   └── api-gateway/
 │
-├── shared/
-│   ├── utils/
-│   ├── middleware/
-│   ├── constants/
-│   ├── security/              # encryption, JWT, RBAC
-│   ├── observability/         # logging, tracing, metrics
-│   └── schemas/               # OpenAPI / GraphQL schemas
+│
+├── packages/
+│   ├── logger/             # common Winston logger
+│   │   ├── package.json
+│   │   ├── tsconfig.json
+│   │   └── src/
+│   │
+│   ├── kafka-client/       # kafka wrapper utils
+│   ├── middlewares/     # Express middlewares
+│   ├── utils/           # generic helpers
+│   ├── constants/       # enums, error codes
+│   ├── security/        # JWT, encryption, RBAC
+│   ├── observability/   # logger + metrics + tracing
+│   └── schemas/         # GraphQL / OpenAPI schemas
+│   └── common-types/       # DTOs, interfaces, schema
 │
 ├── infrastructure/
 │   ├── docker/
@@ -30,6 +38,32 @@ fintech-banking-platform/
 └── tests/
     ├── integration/
     └── e2e/
+
+```
+# Wallets-service
+
+```
+services/wallets-service/
+├── src/
+│   ├── models/
+│   │   ├── wallet.model.ts
+│   │   └── ledger.model.ts
+│   ├── services/
+│   │   ├── wallet.service.ts
+│   │   └── cache.service.ts
+│   ├── controllers/
+│   │   └── wallet.controller.ts
+│   ├── routes/
+│   │   └── wallet.routes.ts
+│   ├── graphql/
+│   │   ├── schema.ts
+│   │   └── resolvers.ts
+│   ├── scripts/
+│   │   └── seed.ts
+│   ├── app.ts
+│   └── index.ts
+└── tests/
+    └── wallet.integration.test.ts
 
 ```
 
@@ -89,3 +123,13 @@ fintech-banking-platform/
 - **Grafana**: Visualization
 - **Jest**: Testing framework
 - **Swagger**: API documentation
+
+
+# NPM package design: 
+* I used Workspaces. 
+* I kept one root package.json (at fintech-banking-platform/) that uses npm workspaces (or Yarn, or pnpm).* Each service still has its own package.json with service-specific deps.
+* But shared dependencies (like express, typescript, jest) are installed once at the root.
+* I used a monorepo with workspaces during development.
+* Each service still has its own Dockerfile that installs only what it needs (so you don’t ship unused packages into containers).
+
+# ``` npm install``` to install packages.

@@ -9,8 +9,8 @@ const REFRESH_TTL_MS = REFRESH_TTL_DAYS * 24 * 3600 * 1000;
 const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET!;
 const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET!;
 
-export function signAccessToken(userId: string, roles: string[]) {
-    return jwt.sign({sub: userId, roles}, ACCESS_SECRET, { expiresIn: '15m'})
+export function signAccessToken(userId: string, roles: string[], name: string) {
+    return jwt.sign({id: userId, roles, name}, ACCESS_SECRET, { expiresIn: '15m'})
 //   return jwt.sign({ sub: userId, roles }, ACCESS_SECRET, { expiresIn: ACCESS_TTL });
 }
 
@@ -48,6 +48,6 @@ export async function rotateRefreshTokenAndIssueTokens(providedToken: string) {
   user.refreshTokens.push({ tokenHash: hashed, createdAt: new Date(), expiresAt });
   await user.save();
 
-  const access = signAccessToken(user.id, user.roles);
+  const access = signAccessToken(user.id, user.roles, user.name!);
   return { accessToken: access, refreshToken: newRefresh };
 }

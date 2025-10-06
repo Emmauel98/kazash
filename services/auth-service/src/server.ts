@@ -1,5 +1,6 @@
 import dotenv from "dotenv";
 import { createApp, connectDb } from "./app";
+import { connectKafka } from "./kafka/kafka-client";
 
 dotenv.config();
 
@@ -9,9 +10,10 @@ const app = createApp();
 const start = async () => {
   try {
     app.listen(PORT, () => {
+    connectDb();
+    connectKafka();
     console.log(`Auth service listening on ${PORT}`);
   });
-    connectDb();
   } catch (err) {
     console.error("Failed to connect DB", err);
   process.exit(1);
