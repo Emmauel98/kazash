@@ -7,6 +7,8 @@ export interface IWallet extends Document {
   balanceTotal: number;     // total including pending holds
   createdAt: Date;
   updatedAt: Date;
+  name: string;
+  _id: string
 }
 
 const WalletSchema = new Schema<IWallet>({
@@ -14,6 +16,7 @@ const WalletSchema = new Schema<IWallet>({
   currency: { type: String, required: true, default: "USD" },
   balanceAvailable: { type: Number, required: true, default: 0 },
   balanceTotal: { type: Number, required: true, default: 0 },
+  name: { type: String, require: true}
 }, { timestamps: true });
 
 export const Wallet = model<IWallet>("Wallet", WalletSchema);

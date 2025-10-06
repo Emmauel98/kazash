@@ -1,7 +1,7 @@
 import { Kafka, Partitioners } from "kafkajs";
 
 const kafka = new Kafka({
-  clientId: "kazash-platform",
+  clientId: "wallet-service",
   brokers: [process.env.BROKER_URLS!], // from Redpanda cloud
   ssl: true,
   sasl: {
@@ -12,13 +12,15 @@ const kafka = new Kafka({
 });
 
 export const producer = kafka.producer({
-  createPartitioner: Partitioners.LegacyPartitioner,
+  createPartitioner: Partitioners.LegacyPartitioner,  
 });
-export const consumer = kafka.consumer({ groupId: "kazash-group"});
+export const userConsumer  = kafka.consumer({ groupId: "wallet-service-group"});
+export const transferConsumer = kafka.consumer({ groupId: "wallet-transfer-group" });
 
 export const connectKafka = async () => {
   await producer.connect();
-  await consumer.connect();
+  await userConsumer.connect();
+  await transferConsumer.connect();
   console.log("✅ Kafka connected");
 };
 

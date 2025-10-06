@@ -131,3 +131,5 @@ services/wallets-service/
 * But shared dependencies (like express, typescript, jest) are installed once at the root.
 * I used a monorepo with workspaces during development.
 * Each service still has its own Dockerfile that installs only what it needs (so you don’t ship unused packages into containers).
+
+# ``` npm install``` to install packages.

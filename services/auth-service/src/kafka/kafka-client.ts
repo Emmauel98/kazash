@@ -14,11 +14,11 @@ const kafka = new Kafka({
 export const producer = kafka.producer({
   createPartitioner: Partitioners.LegacyPartitioner,
 });
-export const consumer = kafka.consumer({ groupId: "kazash-group" });
+export const consumer = kafka.consumer({ groupId: "auth-service-group" });
 
 export const connectKafka = async () => {
   await producer.connect();
   await consumer.connect();
-  console.log("✅ Kafka connected");
+  console.log("Kafka connected");
 };
 

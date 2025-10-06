@@ -13,6 +13,7 @@ export interface IUser extends Document {
   refreshTokens: IRefreshToken[];
   name?: string;
   provider?: string;
+  _id: string; // Mongo automatic user Id
 }
 
 const RefreshTokenSchema = new Schema<IRefreshToken>({

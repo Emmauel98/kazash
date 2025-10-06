@@ -1,17 +1,17 @@
 import { Request, Response } from "express";
-import { createWallet as createWalletSvc, getWallet as getWalletSvc, transferFunds } from "../services/wallet.service";
+import { createWallet as createWalletSvc, getWallet as getWalletSvc } from "../services/wallet.service";
 import { getCachedBalance, setCachedBalance } from "../services/cache.service";
 
 /**
  * POST /wallets
  */
 export async function createWallet(req: Request, res: Response) {
-  const { userId, currency } = req.body;
+  const { userId, currency, name } = req.body;
   if (!userId) return res.status(400).json({ error: "userId required" });
 
   try {
-    const w = await createWalletSvc(userId, currency);
-    return res.status(201).json(w);
+    const wallet = await createWalletSvc(userId, currency, name);
+    return res.status(201).json(wallet);
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
@@ -57,15 +57,15 @@ export async function getBalance(req: Request, res: Response) {
 /**
  * POST /wallets/transfer
  */
-export async function transfer(req: Request, res: Response) {
-  const { fromWalletId, toWalletId, amount } = req.body;
-  try {
-    const result = await transferFunds(fromWalletId, toWalletId, Number(amount), { type: "transfer" });
-    return res.json(result);
-  } catch (err:any) {
-    // business errors -> 400, others -> 500
-    const message = err?.message || "error";
-    const status = message?.includes("Insufficient") || message?.includes("not found") ? 400 : 500;
-    return res.status(status).json({ error: message });
-  }
-}
+// export async function transfer(req: Request, res: Response) {
+//   const { fromWalletId, toWalletId, amount } = req.body;
+//   try {
+//     const result = await transferFunds(fromWalletId, toWalletId, Number(amount), { type: "transfer" });
+//     return res.json(result);
+//   } catch (err:any) {
+//     // business errors -> 400, others -> 500
+//     const message = err?.message || "error";
+//     const status = message?.includes("Insufficient") || message?.includes("not found") ? 400 : 500;
+//     return res.status(status).json({ error: message });
+//   }
+// }

@@ -5,42 +5,51 @@ import { signAccessToken, signRefreshToken, hashToken, rotateRefreshTokenAndIssu
 import { producer } from "../kafka/kafka-client";
 
 
-export async function register(req: Request, res: Response) {
-  const { email, password, name } = req.body;
-  if (!email || !password) return res.status(400).json({ error: "email & password required" });
+export const register =  async (req: Request, res: Response) => {
+  try {
+    const { email, password, name } = req.body;
+  if (!email || !password || !name) return res.status(400).json({ error: "name, email & password required" });
 
   const existing = await User.findOne({ email });
   if (existing) return res.status(409).json({ error: "Email already registered" });
 
-  const pwHash = await bcrypt.hash(password, 12);
-  const user = await User.create({ email, password: pwHash, name });
+  const hashUsersPassword = await bcrypt.hash(password, 12);
+  const user = await User.create({ email, password: hashUsersPassword, name });
 
-  //  Publish user.registered event
-    await producer.send({
-      topic: "user.registered",
-      messages: [
-        {
-          key: user?.id.toString(),
-          value: JSON.stringify({
-            userId: user?.id,
-            email: user?.email,
-            role: 'user',
-          }),
-        },
-      ],
-    });
-
-  const accessToken = signAccessToken(JSON.stringify(user._id), user.roles);
+  const accessToken = signAccessToken(JSON.stringify(user._id), user.roles, user.name!);
   const refreshToken = signRefreshToken(JSON.stringify(user._id));
   const hashed = await hashToken(refreshToken);
   console.log(user)
   user.refreshTokens.push({ tokenHash: hashed, createdAt: new Date(), expiresAt: new Date(Date.now() + Number(process.env.REFRESH_TOKEN_TTL_DAYS || 30) * 24 * 3600 * 1000) });
   await user.save();
 
+  //  Publish user.registered event
+    const userRegistered = await producer.send({
+      topic: "user.registered",
+      messages: [
+        {
+          key: user?._id.toString(),
+          value: JSON.stringify({
+            userId: user?._id,
+            email: user?.email,
+            role: 'user',
+            name: user?.name
+          }),
+        },
+      ],
+    });
+
+    console.log("Message sent successfully:", userRegistered)
+
   return res.json({ accessToken, refreshToken });
+  } catch (error) {
+    console.log(error);
+    console.error(error);
+  }
+  
 }
 
-export async function login(req: Request, res: Response) {
+export const login =  async  (req: Request, res: Response)=> {
   const { email, password } = req.body;
   const user = await User.findOne({ email });
   if (!user || !user.password) return res.status(401).json({ error: "Invalid credentials" });
@@ -48,7 +57,7 @@ export async function login(req: Request, res: Response) {
   const comparePassword = await bcrypt.compare(password, user.password);
   if (!comparePassword) return res.status(401).json({ error: "Invalid credentials" });
 
-  const accessToken = signAccessToken(user.id, user.roles);
+  const accessToken = signAccessToken(user.id, user.roles, user.name!);
   const refreshToken = signRefreshToken(user.id);
   const hashed = await hashToken(refreshToken);
   user.refreshTokens.push({ tokenHash: hashed, createdAt: new Date(), expiresAt: new Date(Date.now() + Number(process.env.REFRESH_TOKEN_TTL_DAYS || 30) * 24 * 3600 * 1000) });
@@ -57,7 +66,7 @@ export async function login(req: Request, res: Response) {
   return res.json({ accessToken, refreshToken });
 }
 
-export async function refresh(req: Request, res: Response) {
+export const refresh =  async  (req: Request, res: Response)=> {
   const { refreshToken } = req.body;
   if (!refreshToken) return res.status(400).json({ error: "refreshToken required" });
   try {
@@ -68,7 +77,7 @@ export async function refresh(req: Request, res: Response) {
   }
 }
 
-export async function logout(req: Request, res: Response) {
+export const logout = async  (req: Request, res: Response)=> {
   const { refreshToken } = req.body;
   if (!refreshToken) return res.status(400).json({ error: "refreshToken required" });
   try {

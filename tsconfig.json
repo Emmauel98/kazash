@@ -4,8 +4,8 @@
     { "path": "./services/auth-service" },
     { "path": "./services/wallets-service" },
     { "path": "./packages/kafka"},
-    // { "path": "./services/notification-service" },
-    // { "path": "./services/transactions-service" },
+    { "path": "./services/notification-service" },
+    { "path": "./services/transaction-service" },
     // { "path": "./services/analytics-service" },
   ],
   

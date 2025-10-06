@@ -1,12 +1,13 @@
-import { consumer } from "./kafka-client";
+import { userConsumer } from "./kafka-client";
 import { Wallet } from "../models/wallet.model";
 import { EachMessagePayload } from "kafkajs";
+import { setCachedBalance } from "../services/cache.service";
 
 export const startUserRegisteredConsumer = async () => {
-  await consumer.subscribe({ topic: "user.registered", fromBeginning: true });
-  console.log("Starting user.registered consumer...");
+  await userConsumer.subscribe({ topic: "user.registered", fromBeginning: true });
+  console.log("Starting user.registered userConsumer...");
 
-  await consumer.run({
+  await userConsumer.run({
     autoCommit: true,
     eachMessage: async ({ message }: EachMessagePayload) => {
       try {
@@ -21,16 +22,18 @@ export const startUserRegisteredConsumer = async () => {
 
         const walletExists = await Wallet.findOne({ userId: event.userId });
         if (!walletExists) {
-          await Wallet.create({
+          const wallet = await Wallet.create({
             userId: event.userId,
             balanceAvailable: 0,
             balanceTotal: 0,
             currency: "USD",
+            name: event.name
           });
-          console.log(`✅ Wallet created for user ${event.userId}`);
+          await setCachedBalance(wallet._id, wallet.balanceAvailable, wallet.balanceTotal);
+          console.log(`✅ Wallet created for user ${event.userId}`, wallet);
         }
       } catch (err) {
-        console.error("❌ Error handling user.registered event", err);
+        console.error("Error handling user.registered event", err);
       }
     },
   });
